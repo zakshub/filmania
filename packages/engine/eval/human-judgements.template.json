@@ -1,0 +1,13 @@
+{
+  "$schema": "https://filmania.internal/schemas/human-judgements-v1.json",
+  "status": "PENDING_HUMAN_COLLECTION",
+  "notes": "Populate a copy of this file at packages/engine/eval/human-judgements.json once blinded human relevance judgements are collected per docs/RECOMMENDATION_EVALUATION_PLAN.md. Never fabricate rater entries.",
+  "protocolVersion": "1.0.0",
+  "gradingScale": {
+    "0": "Not relevant — contradicts intent or poor experiential fit",
+    "1": "Marginally relevant — shares surface traits but misses core intent",
+    "2": "Relevant — solid match the rater considers reasonable",
+    "3": "Highly relevant — strong, insightful match the rater would actively consider watching"
+  },
+  "judgements": []
+}

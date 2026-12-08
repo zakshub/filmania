@@ -1,68 +1,67 @@
 # FILMANIA
 
-**An interactive cinematic discovery platform.**
+**An interactive, multidimensional cinematic discovery platform.**
 
-FILMANIA helps people discover films through multidimensional taste matching, explainable recommendations and an explorable network of cinematic relationships.
+FILMANIA helps people discover films through twelve verified cinematic dimensions, explainable recommendations, a tactile physics-based relationship graph, visual multi-film comparison, and an evolving personal taste archive.
 
-The product preserves the central discovery mechanics demonstrated by MovieDive while establishing an original product identity, richer personal taste modelling and a tactile, physics driven interface.
+## What Is Built & Verified
 
-## Product principles
+- **`packages/engine` (`@filmania/engine`):** Pure, zero-DOM, zero-provider-coupled recommendation, explanation, bounded graph neighborhood, comparison, histogram, and evolving-taste engine (12 verified film dimensions + 12 verified TV series dimensions).
+- **`apps/server` (`@filmania/server`):** Fastify 5 API with Zod validation, Helmet CSP, rate limiting, SQLite persistence (`node:sqlite` + PostgreSQL-ready `LibraryRepository`), SHA-256 hashed `HttpOnly` anonymous sessions with strict cross-user ownership checks, provider adapters (`MooreMetricsSnapshotProvider`, `SyntheticFixtureProvider`, optional `TmdbMetadataAdapter`), and polite local catalog sync CLI.
+- **`apps/web` (`@filmania/web`):** Editorial React 19 + Vite 6 + TypeScript + Vanilla CSS design system featuring:
+  - **Mode A (*Describe what you want*):** 12 verified scales (`-4..+4`) with live 16-bin distribution histograms, importance weights, neutral vs. off clarity, and optional temporary viewing contexts.
+  - **Mode B (*Start from films you like*):** Debounced search with year disambiguation, up to 10 references, 3 selectable blending strategies (`Balanced Mean`, `Shared Core`, `Broad Union`), and per-reference contribution explanations.
+  - **Physics-Based Cinematic Graph:** High-DPI Canvas 2D force simulation (Hooke link springs, Coulomb repulsion, circle collision separation, drag velocity + fling momentum, damping, zoom/pan, physics tuning, reduced-motion equilibrium) paired with a full keyboard + WCAG 2.2 AA Accessible Table twin.
+  - **12-Axis Film Fingerprint Glyph:** Data-true radial visual signature replacing fabricated posters, with missing (`null`) scores drawn as explicit gaps.
+  - **Visual Comparison (2–4 films):** Overlaid fingerprints, pairwise closeness, and sortable 12-dimension contrast matrix.
+  - **Personal Library & Evolving Taste Profile:** Independent Watchlist, Watched, Ratings (1–5), Likes/Dislikes, Dismissed, Saved Discoveries, Collections, Enduring (180d) vs. Recent Drift (21d) taste profile, opt-in saved viewing contexts, JSON export, and full data erasure.
+  - **Companion Themes & Mobile Ergonomics:** *Projection Room* (dark) and *Archival Programme* (light) WCAG 2.2 AA themes + mobile bottom thumb-zone navigation (`>= 44px` targets).
 
-- Discovery through cinematic characteristics, not popularity alone.
-- Two foundational discovery modes: describe what you want, or start from films you like.
-- Twelve reference dimensions retained as the initial compatibility baseline.
-- Recommendations explain why each result appears.
-- Film relationships are explorable through a draggable, physics based graph.
-- Personal taste is longitudinal and contextual, not a single static profile.
-- Films are the initial content focus; the architecture should accommodate television series.
-- Data provenance, uncertainty and licensing are explicit.
+## Quick Start
 
-## Current status
+```bash
+npm install
+npm run build
+npm run test
 
-**Stage:** Product foundation and planning.
+# Run locally with clearly labelled synthetic test fixtures (zero network needed):
+FILMANIA_DATA_MODE=synthetic node apps/server/dist/index.js
+# Open http://127.0.0.1:4100
+```
 
-**Repository status at initialization:** Empty repository. This foundation establishes product direction, requirements, UX architecture, technical decisions to validate, roadmap, quality gates and Antigravity execution instructions. It does not claim that an application has already been implemented.
+To sync a local evaluation snapshot of real verified dimension records into gitignored `data/cache/` (subject to MooreMetrics Terms — see [Data Sources](./docs/DATA_SOURCES.md)):
+```bash
+npm run sync:catalog -- --domain film --max 1500
+node apps/server/dist/index.js
+```
 
-## Start here
+## Project Tracking & Governance
 
-1. Read [ANTIGRAVITY.md](./ANTIGRAVITY.md).
-2. Read [Product Vision](./docs/PRODUCT_VISION.md).
-3. Read [Product Requirements](./docs/PRODUCT_REQUIREMENTS.md).
-4. Read [UX Architecture](./docs/UX_ARCHITECTURE.md).
-5. Read [Interaction Design](./docs/INTERACTION_DESIGN.md) and [Motion Specification](./docs/MOTION_SPECIFICATION.md).
-6. Read [Implementation Roadmap](./docs/IMPLEMENTATION_ROADMAP.md).
-7. Use GitHub Issues as the actionable backlog.
+- **GitHub Project Board (verified):** https://github.com/users/zakshub/projects/3 (55 linked issues, 46 sub-issue links, 7 views)
+- **GitHub Issues Backlog:** https://github.com/zakshub/filmania/issues
+- **Production Licensing Gate:** Issue [#14](https://github.com/zakshub/filmania/issues/14) tracks written commercial/caching permission from MooreMetrics before any public production deployment using their dimension data.
 
-## Documentation map
+## Documentation Map
 
 | Document | Purpose |
 |---|---|
-| [Product Vision](./docs/PRODUCT_VISION.md) | Positioning, principles and product boundaries |
-| [Product Requirements](./docs/PRODUCT_REQUIREMENTS.md) | Functional and non-functional requirements |
-| [Competitive Research](./docs/COMPETITIVE_RESEARCH.md) | Research questions and comparison framework |
-| [UX Architecture](./docs/UX_ARCHITECTURE.md) | Information architecture and navigation |
-| [User Flows](./docs/USER_FLOWS.md) | Core end-to-end journeys |
-| [Design System](./docs/DESIGN_SYSTEM.md) | Visual language and component rules |\n| [Initial Visual Concept](./design/filmania-discovery-concept.svg) | First committed FILMANIA discovery direction |\n| [Design Review](./docs/DESIGN_REVIEW.md) | Concept intent, caveats and next design work |
-| [Interaction Design](./docs/INTERACTION_DESIGN.md) | Behavioural interaction requirements |
-| [Motion Specification](./docs/MOTION_SPECIFICATION.md) | Motion principles and physics behaviour |
-| [Graph Visualization](./docs/GRAPH_VISUALIZATION.md) | Film relationship graph specification |
-| [Recommendation Engine](./docs/RECOMMENDATION_ENGINE.md) | Similarity and ranking model |
-| [Cinematic Data Model](./docs/CINEMATIC_DATA_MODEL.md) | Content, dimensions and provenance |
-| [Temporal Taste Model](./docs/TEMPORAL_TASTE_MODEL.md) | Optional time and context aware preferences |
-| [Technical Architecture](./docs/TECHNICAL_ARCHITECTURE.md) | Architecture evaluation and boundaries |
-| [API Specification](./docs/API_SPECIFICATION.md) | Initial API contracts |
-| [Security and Privacy](./docs/SECURITY_AND_PRIVACY.md) | Data protection requirements |
-| [Accessibility](./docs/ACCESSIBILITY.md) | Inclusive interaction requirements |
-| [QA Strategy](./docs/QA_STRATEGY.md) | Verification strategy |
-| [Acceptance Criteria](./docs/ACCEPTANCE_CRITERIA.md) | Release gates |
-| [Decisions](./docs/DECISIONS.md) | Recorded decisions and open questions |
-| [Risks and Dependencies](./docs/RISKS_AND_DEPENDENCIES.md) | Delivery risks |
-| [Progress Report](./docs/PROGRESS_REPORT.md) | Verified project state |\n| [Implementation Roadmap](./docs/IMPLEMENTATION_ROADMAP.md) | Delivery phases and exit gates |\n| [GitHub Project Plan](./docs/PROJECT_PLAN.md) | Issue backlog and board configuration/status |
+| [ANTIGRAVITY.md](./ANTIGRAVITY.md) | Operating invariants and execution rules |
+| [Repository Audit](./docs/REPOSITORY_AUDIT.md) | Verified initial state, risks, and execution sequence |
+| [Data Sources & Verified Dimensions](./docs/DATA_SOURCES.md) | All 12 film + 12 series dimensions and provider licensing audit |
+| [Competitive Research](./docs/COMPETITIVE_RESEARCH.md) | Sourced audit of MovieDive, Letterboxd, TMDB, IMDb, JustWatch |
+| [Design System](./docs/DESIGN_SYSTEM.md) | 9-section visual brief, tokens, Film Fingerprint Glyph, anti-monotony audit |
+| [Decisions Log](./docs/DECISIONS.md) | Architectural and product ADRs (D-001 to D-011) |
+| [Deployment Guide](./docs/DEPLOYMENT.md) | Local dev, catalog sync, Docker, health check, DB backup |
+| [QA Report](./docs/QA_REPORT.md) | Exact test commands, E2E, graph perf, and WCAG 2.2 AA axe-core outcomes |
+| [Post-Implementation Audit & PR #45 Review](./docs/POST_IMPLEMENTATION_AUDIT.md) | Independent state verification, 14-domain PR #45 review, severity defect register |
+| [Licensing & Data Independence Strategy](./docs/LICENSING_AND_DATA_STRATEGY.md) | 10-attribute legal audit across 11 providers + Route A & Route B execution plans |
+| [Recommendation Evaluation Plan](./docs/RECOMMENDATION_EVALUATION_PLAN.md) | Mode A & Mode B evaluation framework, genre baseline, and blinded human judging protocol |
+| [Recommendation Evaluation Results](./docs/RECOMMENDATION_EVALUATION_RESULTS.md) | Reproducible `npm run eval:recommend` metrics separated from pending human/user evaluation |
+| [User Validation Plan](./docs/USER_VALIDATION_PLAN.md) | 10–15 participant usability & discovery validation protocol, consent, scenarios, template |
+| [User Validation Findings & UX Review](./docs/USER_VALIDATION_FINDINGS.md) | Pre-fieldwork ledger (`0/10–15`), `zakshub/designer` & `zakshub/studio` review, prioritized backlog |
+| [Production Readiness Assessment](./docs/PRODUCTION_READINESS.md) | 16-domain ops/security/a11y readiness, `N=12,926` benchmarks, manual AT testing protocol |
+| [Controlled Beta Release Plan](./docs/BETA_RELEASE_PLAN.md) | 4-stage rollout (Internal Alpha → Closed Beta → Expanded Beta → Public Launch) |
+| [Launch Checklist](./docs/LAUNCH_CHECKLIST.md) | Binary evidence-gated Go/No-Go checklist |
+| [GitHub Project Plan](./docs/PROJECT_PLAN.md) | Verified Project #3 structure, views, and backlog summary |
+| [Progress Report](./docs/PROGRESS_REPORT.md) | Synchronized milestone status, verified work, blockers, and next steps |
 
-## Important distinction
-
-MovieDive is a product reference, not the product name or a source of proprietary data. FILMANIA must develop an independent implementation and use licensed or otherwise permitted data sources. The twelve dimensions must be researched and documented from accessible, legitimate reference material before being represented as an exact reproduction.
-
-## Project management
-
-GitHub Issues are the repository backlog. A GitHub Projects board should be created and linked by an authorized project-management integration or by the repository owner if the connected GitHub tools do not expose Projects board creation. Never claim the board exists until its URL and linked items have been verified.
