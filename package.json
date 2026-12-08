@@ -15,7 +15,7 @@
     "dev:server": "npm --workspace=@filmania/server run dev",
     "dev:web": "npm --workspace=@filmania/web run dev",
     "build": "npm --workspace=@filmania/engine run build && npm --workspace=@filmania/server run build && npm --workspace=@filmania/web run build",
-    "typecheck": "npm --workspace=@filmania/engine run typecheck && npm --workspace=@filmania/server run typecheck && npm --workspace=@filmania/web run typecheck",
+    "typecheck": "npm --workspace=@filmania/engine run build && npm --workspace=@filmania/server run typecheck && npm --workspace=@filmania/web run typecheck",
     "test": "npm --workspace=@filmania/engine run test && npm --workspace=@filmania/server run test && npm --workspace=@filmania/web run test",
     "test:e2e": "playwright test",
     "sync:catalog": "npm --workspace=@filmania/server run sync:catalog",
