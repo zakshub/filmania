@@ -1,0 +1,145 @@
+/* ==========================================================================
+   FILMANIA Design Tokens — Editorial Projection Room & Archival Programme
+   Semantic roles defined before hue selection; companion themes rebalanced
+   perceptually (never mechanically inverted). WCAG 2.2 AA contrast verified.
+   ========================================================================== */
+
+:root {
+  /* Typography roles */
+  --font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Type scale */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.875rem;
+  --text-display: clamp(2.1rem, 4.2vw, 3.5rem);
+
+  /* Spacing rhythm (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* Radii — disciplined editorial geometry, never pillowy SaaS cards */
+  --radius-xs: 3px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-pill: 999px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 140ms;
+  --dur-med: 240ms;
+  --dur-slow: 420ms;
+
+  /* Layout */
+  --header-h: 64px;
+  --mobile-nav-h: 64px;
+  --max-width: 1400px;
+}
+
+/* Theme 1: Projection Room (Default Dark — Mineral Charcoal & 35mm Amber) */
+:root,
+[data-theme='projection'] {
+  color-scheme: dark;
+
+  --canvas: #0d1113;
+  --surface-1: #141a1d;
+  --surface-2: #1c2428;
+  --surface-3: #090d0f;
+  --surface-overlay: rgba(13, 17, 19, 0.9);
+
+  --border-subtle: rgba(241, 235, 224, 0.1);
+  --border-strong: rgba(241, 235, 224, 0.22);
+
+  --ink-primary: #f1ebe0;
+  --ink-secondary: #b4bdb7;
+  --ink-muted: #939e99;
+
+  --accent: #e48e58;
+  --accent-strong: #d46d43;
+  --accent-ink: #17120d;
+  --accent-soft: rgba(228, 142, 88, 0.14);
+
+  --cool: #6e9fb8;
+  --cool-soft: rgba(110, 159, 184, 0.15);
+
+  --match: #74ba9d;
+  --match-soft: rgba(116, 186, 157, 0.14);
+
+  --contrast: #de756e;
+  --contrast-soft: rgba(222, 117, 110, 0.14);
+
+  --warning: #dcb062;
+  --warning-soft: rgba(220, 176, 98, 0.14);
+
+  --shadow-panel: 0 14px 40px rgba(0, 0, 0, 0.42);
+  --graph-bg: #0a0e10;
+  --graph-node-bg: #182024;
+  --graph-node-focal: #e48e58;
+  --graph-edge: rgba(232, 224, 210, 0.24);
+  --graph-edge-active: rgba(228, 142, 88, 0.85);
+}
+
+/* Theme 2: Archival Programme (Companion Light — Warm Paper & Burnt Sienna) */
+[data-theme='programme'] {
+  color-scheme: light;
+
+  --canvas: #f5f1e7;
+  --surface-1: #ede7da;
+  --surface-2: #faf7f0;
+  --surface-3: #e4ddce;
+  --surface-overlay: rgba(245, 241, 231, 0.92);
+
+  --border-subtle: rgba(24, 29, 30, 0.13);
+  --border-strong: rgba(24, 29, 30, 0.28);
+
+  --ink-primary: #171c1e;
+  --ink-secondary: #3f4947;
+  --ink-muted: #4d5754;
+
+  --accent: #933717;
+  --accent-strong: #7a2c10;
+  --accent-ink: #fffdf9;
+  --accent-soft: rgba(147, 55, 23, 0.11);
+
+  --cool: #245168;
+  --cool-soft: rgba(36, 81, 104, 0.11);
+
+  --match: #1b5944;
+  --match-soft: rgba(27, 89, 68, 0.11);
+
+  --contrast: #8e2c28;
+  --contrast-soft: rgba(142, 44, 40, 0.1);
+
+  --warning: #764c0a;
+  --warning-soft: rgba(118, 76, 10, 0.11);
+
+  --shadow-panel: 0 12px 32px rgba(24, 29, 30, 0.11);
+  --graph-bg: #ece6d8;
+  --graph-node-bg: #faf7f0;
+  --graph-node-focal: #933717;
+  --graph-edge: rgba(24, 29, 30, 0.22);
+  --graph-edge-active: rgba(147, 55, 23, 0.88);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

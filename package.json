@@ -1,0 +1,34 @@
+{
+  "name": "filmania",
+  "version": "0.1.0",
+  "private": true,
+  "description": "FILMANIA — Multidimensional cinematic discovery platform",
+  "workspaces": [
+    "packages/engine",
+    "apps/server",
+    "apps/web"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev:server": "npm --workspace=@filmania/server run dev",
+    "dev:web": "npm --workspace=@filmania/web run dev",
+    "build": "npm --workspace=@filmania/engine run build && npm --workspace=@filmania/server run build && npm --workspace=@filmania/web run build",
+    "typecheck": "npm --workspace=@filmania/engine run typecheck && npm --workspace=@filmania/server run typecheck && npm --workspace=@filmania/web run typecheck",
+    "test": "npm --workspace=@filmania/engine run test && npm --workspace=@filmania/server run test && npm --workspace=@filmania/web run test",
+    "test:e2e": "playwright test",
+    "sync:catalog": "npm --workspace=@filmania/server run sync:catalog",
+    "lint": "eslint packages apps --ext .ts,.tsx"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.2",
+    "@eslint/js": "^9.18.0",
+    "@playwright/test": "^1.50.1",
+    "@types/node": "^22.10.5",
+    "eslint": "^9.18.0",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.20.0",
+    "vitest": "^3.0.4"
+  }
+}

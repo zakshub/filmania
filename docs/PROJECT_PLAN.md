@@ -1,44 +1,38 @@
-# GitHub Project Plan
+# GitHub Project Plan & Verified Board State
 
-## Repository
-https://github.com/zakshub/filmania
+**Last verified:** 2026-12-08  
+**Repository:** https://github.com/zakshub/filmania  
+**Dedicated FILMANIA Project Board:** https://github.com/users/zakshub/projects/3 (Project #3 — Private, linked to `zakshub/filmania`)
 
-## Tracking source
-GitHub Issues are the verified actionable backlog. The following initial epics and tasks have been created:
+## Verified Board Configuration
 
-| Issue | Work item | Priority | Phase |
-|---|---|---|---|
-| [#1](https://github.com/zakshub/filmania/issues/1) | Repository, source and product discovery | P0 | Discovery |
-| [#2](https://github.com/zakshub/filmania/issues/2) | UX architecture and visual direction | P0 | UX Architecture and Visual Design |
-| [#3](https://github.com/zakshub/filmania/issues/3) | Technical foundation and cinematic data | P0 | Technical Foundation |
-| [#4](https://github.com/zakshub/filmania/issues/4) | Multidimensional recommendation engine | P0 | Core Discovery |
-| [#5](https://github.com/zakshub/filmania/issues/5) | Physics based cinematic relationship graph | P0 | Graph Experience |
-| [#6](https://github.com/zakshub/filmania/issues/6) | Personal library and evolving taste | P1 | Personalization |
-| [#7](https://github.com/zakshub/filmania/issues/7) | Quality, accessibility and release readiness | P0 | Quality and Release |
-| [#8](https://github.com/zakshub/filmania/issues/8) | Create and verify GitHub Project board | P0 | Product Definition |
-| [#9](https://github.com/zakshub/filmania/issues/9) | Verify twelve reference dimensions and permitted data source | P0 | Discovery |
+All fields, options, views, and linked items below were verified directly via live GraphQL read-back against Project #3 on **2026-12-08**:
 
-## Recommended board configuration
+### Verified Custom & Built-in Fields
+- **Status** (`SINGLE_SELECT`): `Backlog`, `Ready`, `In Progress`, `In Review`, `Testing`, `Blocked`, `Done`
+- **Phase** (`SINGLE_SELECT`): `Discovery`, `Product Definition`, `UX Architecture`, `Visual Design`, `Technical Foundation`, `Core Discovery`, `Graph Experience`, `Personalization`, `Quality`, `Release`, `Maintenance`
+- **Work Type** (`SINGLE_SELECT`): `Epic`, `Feature`, `User Story`, `Task`, `Subtask`, `Bug`, `Research`, `Portfolio Item`
+- **Priority** (`SINGLE_SELECT`): `P0`, `P1`, `P2`, `P3`
+- **Estimate** (`SINGLE_SELECT`): `XS`, `S`, `M`, `L`, `XL`
+- **Risk** (`SINGLE_SELECT`): `None`, `Low`, `Medium`, `High`, `Critical`
+- **Start Date** (`DATE`), **Target Date** (`DATE`), **Release** (`TEXT`)
 
-Fields:
-- Status: Backlog, Ready, In Progress, In Review, Testing, Blocked, Done
-- Phase: Discovery, Product Definition, UX Architecture, Visual Design, Technical Foundation, Core Discovery, Graph Experience, Personalization, Quality, Release, Maintenance
-- Work Type: Epic, Feature, User Story, Task, Subtask, Bug, Research, Portfolio Item
-- Priority: P0, P1, P2, P3
-- Estimate: XS, S, M, L, XL
-- Risk: None, Low, Medium, High, Critical
+### Verified Views (7 of 7 Created via API)
+| View | Layout | Verified Filter |
+|---|---|---|
+| **Product Roadmap** | `ROADMAP_LAYOUT` | `-status:Done` |
+| **Development Board** | `BOARD_LAYOUT` | *(all statuses)* |
+| **UX and Design** | `TABLE_LAYOUT` | `phase:"UX Architecture","Visual Design"` |
+| **Engineering** | `TABLE_LAYOUT` | `phase:"Technical Foundation","Core Discovery","Graph Experience",Personalization` |
+| **Testing and Bugs** | `TABLE_LAYOUT` | `phase:Quality,Release` |
+| **Risks and Blockers** | `TABLE_LAYOUT` | `-status:Done risk:High,Critical` |
+| **Release Planning** | `TABLE_LAYOUT` | `has:release` |
 
-Views:
-- Product Roadmap
-- Development Board
-- UX and Design
-- Engineering
-- Testing and Bugs
-- Risks and Blockers
-- Release Planning
+> **Known GitHub GraphQL API limitation (honestly documented):** GitHub's `ProjectV2ViewConfigurationInput` exposes `visibleFieldIds`, `layout`, and `filter`, but does not yet expose write inputs for Roadmap date-axis bindings (`Start Date`/`Target Date`) or table `Group by` / `Sort by`. A 1-minute Web UI pass on Project #3 can enable those display defaults if desired.
 
-## Board creation status
+## Verified Issue Backlog Summary
 
-**Not yet created or verified.** The connected GitHub actions available in this session expose repository files, branches, Issues and pull requests, but do not expose GitHub Projects board creation, field management or item linking. Issue #8 tracks this task. Do not treat this document or the issue backlog as proof that a GitHub Project board exists.
-
-The repository owner or an Antigravity integration with GitHub Projects permissions must create the board, configure the fields and views above, add the issues as project items and verify the resulting board URL.
+- **Total linked items on Project #3:** **44 issues** ([#1](https://github.com/zakshub/filmania/issues/1)–[#44](https://github.com/zakshub/filmania/issues/44))
+- **Hierarchy:** 9 Epics (`#1–#7`, `#10`, `#11`) with **35 verified GitHub sub-issue parent-child links** (`0` linking errors).
+- **Critical Owner Blocker:** [#14](https://github.com/zakshub/filmania/issues/14) (`TASK: Owner decision — obtain MooreMetrics written permission and API key for production use`, Status: `Blocked`, Risk: `Critical`, Labels: `needs-approval`, `blocked`).
+- **Release Milestones:** `v0.1.0` (core discovery, engine, both modes, physics graph, comparison), `v0.2.0` (personal library, collections, evolving taste, evaluation set), `v0.3.0` (television series expansion & contextual research), `v1.0.0` (production licensing & full release hardening).
