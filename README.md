@@ -42,7 +42,7 @@ The product preserves the central discovery mechanics demonstrated by MovieDive 
 | [Competitive Research](./docs/COMPETITIVE_RESEARCH.md) | Research questions and comparison framework |
 | [UX Architecture](./docs/UX_ARCHITECTURE.md) | Information architecture and navigation |
 | [User Flows](./docs/USER_FLOWS.md) | Core end-to-end journeys |
-| [Design System](./docs/DESIGN_SYSTEM.md) | Visual language and component rules |
+| [Design System](./docs/DESIGN_SYSTEM.md) | Visual language and component rules |\n| [Initial Visual Concept](./design/filmania-discovery-concept.svg) | First committed FILMANIA discovery direction |\n| [Design Review](./docs/DESIGN_REVIEW.md) | Concept intent, caveats and next design work |
 | [Interaction Design](./docs/INTERACTION_DESIGN.md) | Behavioural interaction requirements |
 | [Motion Specification](./docs/MOTION_SPECIFICATION.md) | Motion principles and physics behaviour |
 | [Graph Visualization](./docs/GRAPH_VISUALIZATION.md) | Film relationship graph specification |
