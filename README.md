@@ -37,7 +37,7 @@ node apps/server/dist/index.js
 
 ## Project Tracking & Governance
 
-- **GitHub Project Board (verified):** https://github.com/users/zakshub/projects/3 (44 linked issues, 35 sub-issue links, 7 views)
+- **GitHub Project Board (verified):** https://github.com/users/zakshub/projects/3 (55 linked issues, 46 sub-issue links, 7 views)
 - **GitHub Issues Backlog:** https://github.com/zakshub/filmania/issues
 - **Production Licensing Gate:** Issue [#14](https://github.com/zakshub/filmania/issues/14) tracks written commercial/caching permission from MooreMetrics before any public production deployment using their dimension data.
 
