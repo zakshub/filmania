@@ -13,7 +13,7 @@
 - Recommendation engine approach documented for evaluation.
 - Personal library and taste history requirements documented.
 - Optional temporal taste concept captured from the owner's Recommend direction.
-- UX architecture and user flows documented.
+- UX architecture and user flows documented.\n- Initial FILMANIA discovery visual concept committed as an SVG, with a design review note.
 - Visual direction and design system principles documented.
 - Technical architecture candidates and open decisions documented.
 - Security, privacy, accessibility and QA requirements documented.
@@ -24,7 +24,7 @@
 - Live competitive research audit.
 - Verification of all twelve exact dimension names and descriptions.
 - Provider licensing and data-source selection.
-- Final visual design and production assets.
+- Final visual design and production assets. The committed SVG is an initial concept only, not final UI.
 - Application implementation.
 - Working graph prototype.
 - Recommendation engine implementation.
