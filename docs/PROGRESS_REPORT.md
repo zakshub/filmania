@@ -18,7 +18,7 @@
 - Technical architecture candidates and open decisions documented.
 - Security, privacy, accessibility and QA requirements documented.
 - Acceptance criteria and risks documented.
-- Antigravity execution instructions established.
+- Antigravity execution instructions established.\n- Implementation roadmap and GitHub project configuration plan committed.\n- Nine initial GitHub Issues created: https://github.com/zakshub/filmania/issues.
 
 ## Not yet completed
 - Live competitive research audit.
@@ -29,7 +29,7 @@
 - Working graph prototype.
 - Recommendation engine implementation.
 - Automated tests and deployment.
-- GitHub Projects board creation and verification.
+- GitHub Projects board creation and verification. The connected GitHub actions in this session do not expose board creation or item-linking operations; Issue #8 tracks this remaining task.
 
 ## Important status note
 This report records foundation work only. It does not claim that a functional application, production data pipeline or GitHub Projects board has been created.
