@@ -24,7 +24,7 @@ interface RawMooreMetricsItemsResponse {
   items: RawMooreMetricsItem[];
 }
 
-const YEAR_SUFFIX_RE = /\s*\((\d{4})\)\s*$/;
+const YEAR_SUFFIX_RE = /\s*\((\d{4})(?:\s+(?:version|film))?\)\s*$/i;
 
 export function parseTitleAndYear(name: string, displayName?: string): {
   canonicalTitle: string;

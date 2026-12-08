@@ -32,6 +32,10 @@ export interface AppDependencies {
   metadataProvider?: MetadataProvider;
   staticDir?: string;
   enableRateLimit?: boolean;
+  /** Explicit CORS origin allowlist; empty defaults to same-origin only (prevents CWE-942). */
+  allowedOrigins?: readonly string[];
+  /** Enable when running behind a trusted reverse proxy so rate-limit uses real client IP. */
+  trustProxy?: boolean;
 }
 
 const domainSchema = z.enum(['film', 'series']).default('film');
@@ -128,7 +132,8 @@ function sendError(
 }
 
 export async function createApp(deps: AppDependencies): Promise<FastifyInstance> {
-  const app = Fastify({ logger: false });
+  const app = Fastify({ logger: false, trustProxy: deps.trustProxy ?? false });
+  const allowedOriginSet = new Set((deps.allowedOrigins ?? []).map((o) => o.trim()).filter(Boolean));
 
   await app.register(helmet, {
     contentSecurityPolicy: {
@@ -144,9 +149,10 @@ export async function createApp(deps: AppDependencies): Promise<FastifyInstance>
     crossOriginEmbedderPolicy: false,
   });
 
+  // Strict CORS: never reflect untrusted origins with credentials (remediates CWE-942)
   await app.register(cors, {
-    origin: true,
-    credentials: true,
+    origin: allowedOriginSet.size > 0 ? Array.from(allowedOriginSet) : false,
+    credentials: allowedOriginSet.size > 0,
   });
 
   await app.register(cookie);
@@ -157,6 +163,29 @@ export async function createApp(deps: AppDependencies): Promise<FastifyInstance>
       timeWindow: '1 minute',
     });
   }
+
+  // Defense-in-depth CSRF protection on state-changing personal library/taste routes
+  app.addHook('preHandler', async (req, reply) => {
+    if (!req.url.startsWith('/api/v1/me')) return;
+    if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') return;
+
+    const fetchSite = req.headers['sec-fetch-site'];
+    if (typeof fetchSite === 'string' && fetchSite === 'cross-site') {
+      return sendError(reply, 403, 'CSRF_BLOCKED', 'Cross-site state-changing request rejected.');
+    }
+
+    const origin = req.headers.origin;
+    if (typeof origin === 'string' && origin.length > 0) {
+      const host = req.headers.host;
+      const sameOriginHttp = host ? `http://${host}` : '';
+      const sameOriginHttps = host ? `https://${host}` : '';
+      const isTrusted =
+        origin === sameOriginHttp || origin === sameOriginHttps || allowedOriginSet.has(origin);
+      if (!isTrusted) {
+        return sendError(reply, 403, 'CSRF_BLOCKED', 'Untrusted request origin rejected.');
+      }
+    }
+  });
 
   function resolveOrCreateUser(req: FastifyRequest, reply: FastifyReply): string {
     const rawCookie = req.cookies[SESSION_COOKIE];

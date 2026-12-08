@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type {
+  AggregationStrategy,
   ContentDomain,
   DataProvenance,
   DerivedLibraryItem,
@@ -32,9 +33,88 @@ import { TasteProfileView } from './components/TasteProfileView.js';
 
 type ActiveRoute = 'discover' | 'explore' | 'compare' | 'library' | 'taste';
 
+const VALID_ROUTES: readonly ActiveRoute[] = ['discover', 'explore', 'compare', 'library', 'taste'];
+const VALID_STRATEGIES: readonly AggregationStrategy[] = ['mean-similarity', 'centroid', 'max-similarity'];
+
+interface ParsedUrlState {
+  route: ActiveRoute;
+  domain: ContentDomain;
+  mode: 'preferences' | 'references';
+  strategy: AggregationStrategy;
+  focalId: string | null;
+  compareIds: string[];
+  dims: Record<string, { target: number; weight: number }> | null;
+  refIds: string[];
+}
+
+function parseUrlState(): ParsedUrlState {
+  if (typeof window === 'undefined') {
+    return {
+      route: 'discover',
+      domain: 'film',
+      mode: 'preferences',
+      strategy: 'mean-similarity',
+      focalId: null,
+      compareIds: [],
+      dims: null,
+      refIds: [],
+    };
+  }
+  const params = new URLSearchParams(window.location.search);
+  const rawView = params.get('view');
+  const route: ActiveRoute = VALID_ROUTES.includes(rawView as ActiveRoute)
+    ? (rawView as ActiveRoute)
+    : 'discover';
+  const domain: ContentDomain = params.get('domain') === 'series' ? 'series' : 'film';
+  const mode: 'preferences' | 'references' = params.get('mode') === 'references' ? 'references' : 'preferences';
+  const rawStrategy = params.get('strategy');
+  const strategy: AggregationStrategy = VALID_STRATEGIES.includes(rawStrategy as AggregationStrategy)
+    ? (rawStrategy as AggregationStrategy)
+    : 'mean-similarity';
+  const focalId = params.get('focal')?.trim() || null;
+  const compareIds = (params.get('compare') ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .slice(0, 4);
+  const refIds = (params.get('refs') ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .slice(0, 10);
+
+  let dims: Record<string, { target: number; weight: number }> | null = null;
+  const rawDims = params.get('dims');
+  if (rawDims) {
+    const parsed: Record<string, { target: number; weight: number }> = {};
+    for (const token of rawDims.split(',')) {
+      const [key, tStr, wStr] = token.split(':');
+      if (!key) continue;
+      const target = Number(tStr);
+      const weight = wStr !== undefined ? Number(wStr) : 1;
+      if (Number.isFinite(target) && target >= -4 && target <= 4) {
+        parsed[key] = {
+          target: Math.round(target * 10) / 10,
+          weight: Number.isFinite(weight) && weight > 0 && weight <= 3 ? Math.round(weight * 10) / 10 : 1,
+        };
+      }
+    }
+    if (Object.keys(parsed).length > 0) dims = parsed;
+  }
+
+  return { route, domain, mode, strategy, focalId, compareIds, dims, refIds };
+}
+
 export function App() {
-  const [route, setRoute] = useState<ActiveRoute>('discover');
-  const [domain, setDomain] = useState<ContentDomain>('film');
+  const initialUrlRef = useRef<ParsedUrlState | null>(null);
+  if (initialUrlRef.current === null) {
+    initialUrlRef.current = parseUrlState();
+  }
+  const initialUrl = initialUrlRef.current;
+  const urlHydratedRef = useRef(false);
+
+  const [route, setRoute] = useState<ActiveRoute>(initialUrl.route);
+  const [domain, setDomain] = useState<ContentDomain>(initialUrl.domain);
   const [theme, setTheme] = useState<'projection' | 'programme'>('projection');
   const [reducedMotion, setReducedMotion] = useState<boolean>(() =>
     typeof window !== 'undefined' &&
@@ -50,20 +130,20 @@ export function App() {
 
   // Persistent Discovery state (survives navigation between Discover, Graph, Library, Compare)
   const [discoverState, setDiscoverState] = useState<DiscoverStateSnapshot>({
-    mode: 'preferences',
+    mode: initialUrl.mode,
     preferences: [],
     references: [],
-    strategy: 'mean-similarity',
+    strategy: initialUrl.strategy,
     excludeDismissed: true,
     excludeWatched: false,
     contextId: '',
   });
 
   // Graph & Comparison state
-  const [graphFocalId, setGraphFocalId] = useState<string | null>(null);
+  const [graphFocalId, setGraphFocalId] = useState<string | null>(initialUrl.focalId);
   const [resultConstellationIds, setResultConstellationIds] = useState<string[]>([]);
   const [lastRefIds, setLastRefIds] = useState<string[]>([]);
-  const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [compareIds, setCompareIds] = useState<string[]>(initialUrl.compareIds);
   const [detailContentId, setDetailContentId] = useState<string | null>(null);
 
   // Personal library & taste state
@@ -100,31 +180,76 @@ export function App() {
   useEffect(() => {
     let cancelled = false;
     setBootError(null);
+    const shouldHydrateFromUrl = !urlHydratedRef.current;
+
     api
       .dimensions(domain)
-      .then((res) => {
+      .then(async (res) => {
         if (cancelled) return;
         setDimensions(res.dimensions);
         setHistograms(res.histograms);
         setCatalogueCount(res.catalogueCount);
         setProvenance(res.provenance);
-        setDiscoverState({
-          mode: 'preferences',
-          preferences: res.dimensions.map((d) => ({
-            key: d.key,
-            enabled: d.defaultOn,
-            target: d.key === 'intellectual' ? 1.8 : 0,
-            weight: 1,
-          })),
-          references: [],
-          strategy: 'mean-similarity',
-          excludeDismissed: true,
-          excludeWatched: false,
-          contextId: '',
-        });
-        setGraphFocalId(null);
-        setCompareIds([]);
-        setResultConstellationIds([]);
+
+        if (shouldHydrateFromUrl) {
+          urlHydratedRef.current = true;
+          const urlDims = initialUrl.dims;
+          const hydratedRefs =
+            initialUrl.refIds.length > 0
+              ? (
+                  await Promise.all(
+                    initialUrl.refIds.map((id) =>
+                      api
+                        .contentDetail(id)
+                        .then((d) => d.content)
+                        .catch(() => null),
+                    ),
+                  )
+                ).filter((x): x is NonNullable<typeof x> => Boolean(x))
+              : [];
+
+          if (cancelled) return;
+          setDiscoverState({
+            mode: initialUrl.mode,
+            preferences: res.dimensions.map((d) => {
+              if (urlDims) {
+                const match = urlDims[d.key];
+                return match
+                  ? { key: d.key, enabled: true, target: match.target, weight: match.weight }
+                  : { key: d.key, enabled: false, target: 0, weight: 1 };
+              }
+              return {
+                key: d.key,
+                enabled: d.defaultOn,
+                target: d.key === 'intellectual' ? 1.8 : 0,
+                weight: 1,
+              };
+            }),
+            references: hydratedRefs,
+            strategy: initialUrl.strategy,
+            excludeDismissed: true,
+            excludeWatched: false,
+            contextId: '',
+          });
+        } else {
+          setDiscoverState({
+            mode: 'preferences',
+            preferences: res.dimensions.map((d) => ({
+              key: d.key,
+              enabled: d.defaultOn,
+              target: d.key === 'intellectual' ? 1.8 : 0,
+              weight: 1,
+            })),
+            references: [],
+            strategy: 'mean-similarity',
+            excludeDismissed: true,
+            excludeWatched: false,
+            contextId: '',
+          });
+          setGraphFocalId(null);
+          setCompareIds([]);
+          setResultConstellationIds([]);
+        }
       })
       .catch((err) => {
         if (!cancelled) {
@@ -136,7 +261,34 @@ export function App() {
     return () => {
       cancelled = true;
     };
-  }, [domain, refreshPersonalState]);
+  }, [domain, initialUrl, refreshPersonalState]);
+
+  // Synchronize shareable/reload-resilient state to URL query parameters
+  useEffect(() => {
+    if (typeof window === 'undefined' || !urlHydratedRef.current) return;
+    const params = new URLSearchParams();
+    if (route !== 'discover') params.set('view', route);
+    if (domain !== 'film') params.set('domain', domain);
+    if (discoverState.mode !== 'preferences') params.set('mode', discoverState.mode);
+    if (discoverState.mode === 'preferences') {
+      const activeDims = discoverState.preferences
+        .filter((p) => p.enabled)
+        .map((p) => `${p.key}:${Math.round(p.target * 10) / 10}${p.weight && p.weight !== 1 ? `:${p.weight}` : ''}`);
+      if (activeDims.length > 0) params.set('dims', activeDims.join(','));
+    } else if (discoverState.references.length > 0) {
+      params.set('refs', discoverState.references.map((r) => r.id).join(','));
+      if (discoverState.strategy !== 'mean-similarity') params.set('strategy', discoverState.strategy);
+    }
+    if (graphFocalId) params.set('focal', graphFocalId);
+    if (compareIds.length > 0) params.set('compare', compareIds.join(','));
+
+    const qs = params.toString();
+    const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`;
+    const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (nextUrl !== currentUrl) {
+      window.history.replaceState(null, '', nextUrl);
+    }
+  }, [route, domain, discoverState, graphFocalId, compareIds]);
 
   const libraryById = useMemo(() => {
     const map = new Map<string, DerivedLibraryItem>();
@@ -424,6 +576,11 @@ export function App() {
               await api.createCollection(name, desc);
               await refreshPersonalState(domain);
               showToast(`Created collection "${name}"`);
+            }}
+            onRenameCollection={async (id, name, desc) => {
+              await api.renameCollection(id, name, desc);
+              await refreshPersonalState(domain);
+              showToast(`Renamed collection to "${name}"`);
             }}
             onDeleteCollection={async (id) => {
               await api.deleteCollection(id);

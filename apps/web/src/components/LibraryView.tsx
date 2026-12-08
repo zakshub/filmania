@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   FolderPlus,
   Network,
+  Pencil,
   Play,
   RotateCcw,
   Star,
@@ -18,6 +19,7 @@ interface LibraryViewProps {
   readonly dimensions: readonly DimensionDefinition[];
   readonly onRecordEvent: (contentId: string, eventType: TasteEventType, value?: number | null) => Promise<void>;
   readonly onCreateCollection: (name: string, description: string) => Promise<void>;
+  readonly onRenameCollection: (collectionId: string, name: string, description: string) => Promise<void>;
   readonly onDeleteCollection: (collectionId: string) => Promise<void>;
   readonly onRemoveFromCollection: (collectionId: string, contentId: string) => Promise<void>;
   readonly onRestoreDiscovery: (saved: SavedDiscoveryDto) => void;
@@ -33,6 +35,7 @@ export function LibraryView({
   dimensions,
   onRecordEvent,
   onCreateCollection,
+  onRenameCollection,
   onDeleteCollection,
   onRemoveFromCollection,
   onRestoreDiscovery,
@@ -44,6 +47,9 @@ export function LibraryView({
   const [newColName, setNewColName] = useState('');
   const [newColDesc, setNewColDesc] = useState('');
   const [confirmDeleteCol, setConfirmDeleteCol] = useState<string | null>(null);
+  const [editingColId, setEditingColId] = useState<string | null>(null);
+  const [editColName, setEditColName] = useState('');
+  const [editColDesc, setEditColDesc] = useState('');
 
   const items = library?.items ?? [];
   const watchlist = items.filter((i) => i.inWatchlist && !i.dismissed);
@@ -276,19 +282,58 @@ export function LibraryView({
             <div className="panel-grid">
               {collections.map((col: CollectionDto) => (
                 <article key={col.id} className="editorial-panel">
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
-                    <div>
-                      <h2 className="section-title">{col.name}</h2>
-                      {col.description && (
-                        <p style={{ fontSize: '0.84rem', color: 'var(--ink-secondary)', marginTop: 4 }}>
-                          {col.description}
-                        </p>
-                      )}
+                  {editingColId === col.id ? (
+                    <form
+                      style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
+                      onSubmit={async (e) => {
+                        e.preventDefault();
+                        if (!editColName.trim()) return;
+                        await onRenameCollection(col.id, editColName.trim(), editColDesc.trim());
+                        setEditingColId(null);
+                      }}
+                    >
+                      <input
+                        type="text"
+                        className="text-input"
+                        aria-label="New collection name"
+                        value={editColName}
+                        onChange={(e) => setEditColName(e.target.value)}
+                      />
+                      <input
+                        type="text"
+                        className="text-input"
+                        aria-label="New collection description"
+                        value={editColDesc}
+                        onChange={(e) => setEditColDesc(e.target.value)}
+                      />
+                      <div style={{ display: 'flex', gap: 8 }}>
+                        <button type="submit" className="btn btn-primary btn-sm">
+                          Save Name
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-sm"
+                          onClick={() => setEditingColId(null)}
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </form>
+                  ) : (
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
+                      <div>
+                        <h2 className="section-title">{col.name}</h2>
+                        {col.description && (
+                          <p style={{ fontSize: '0.84rem', color: 'var(--ink-secondary)', marginTop: 4 }}>
+                            {col.description}
+                          </p>
+                        )}
+                      </div>
+                      <span className="mono" style={{ fontSize: '0.75rem', color: 'var(--ink-muted)' }}>
+                        {col.itemIds.length} title{col.itemIds.length === 1 ? '' : 's'}
+                      </span>
                     </div>
-                    <span className="mono" style={{ fontSize: '0.75rem', color: 'var(--ink-muted)' }}>
-                      {col.itemIds.length} title{col.itemIds.length === 1 ? '' : 's'}
-                    </span>
-                  </div>
+                  )}
 
                   {col.items && col.items.length > 0 ? (
                     <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 6 }}>
@@ -350,13 +395,27 @@ export function LibraryView({
                         </button>
                       </div>
                     ) : (
-                      <button
-                        type="button"
-                        className="btn btn-sm btn-ghost"
-                        onClick={() => setConfirmDeleteCol(col.id)}
-                      >
-                        <Trash2 size={13} /> Delete Collection
-                      </button>
+                      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-ghost"
+                          aria-label={`Rename collection ${col.name}`}
+                          onClick={() => {
+                            setEditingColId(col.id);
+                            setEditColName(col.name);
+                            setEditColDesc(col.description);
+                          }}
+                        >
+                          <Pencil size={13} /> Rename
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-ghost"
+                          onClick={() => setConfirmDeleteCol(col.id)}
+                        >
+                          <Trash2 size={13} /> Delete Collection
+                        </button>
+                      </div>
                     )}
                   </div>
                 </article>

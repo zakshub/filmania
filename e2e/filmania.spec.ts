@@ -36,6 +36,7 @@ test.describe('FILMANIA End-to-End Discovery, Physics Graph, Library, Mobile & A
     const firstResult = page.getByTestId('result-item-1');
     await expect(firstResult).toBeVisible();
     await expect(firstResult).toContainText(/closeness/i);
+    await expect(firstResult).toContainText(/Action and battle:/i);
     await expect(firstResult).toContainText(/Sci-fi:/i);
     const topTitle = (await firstResult.locator('.result-title-btn').textContent())?.trim() ?? '';
     expect(topTitle.length).toBeGreaterThan(5);
@@ -194,4 +195,62 @@ test.describe('FILMANIA End-to-End Discovery, Physics Graph, Library, Mobile & A
     );
     expect(graphCritical, JSON.stringify(graphCritical, null, 2)).toEqual([]);
   });
+
+  test('URL state persistence across reload, collection rename, taste timeline, and graph arrow-key navigation', async ({
+    page,
+    isMobile,
+  }) => {
+    await page.goto('/');
+    await expect(page.getByTestId('result-item-1')).toBeVisible();
+
+    // Select a preset and confirm URL updates with dims query param
+    await page.getByRole('button', { name: 'Cerebral Sci-Fi' }).click();
+    await expect(page).toHaveURL(/dims=.*scifi/);
+    const urlBeforeReload = page.url();
+
+    // Reload and confirm URL query state survives reload
+    await page.reload();
+    await expect(page.getByTestId('result-item-1')).toBeVisible();
+    expect(page.url()).toContain('scifi');
+    expect(urlBeforeReload).toContain('scifi');
+
+    // Record a signal and check Monthly taste timeline in Taste Profile
+    await page.getByTestId('result-item-1').getByRole('button', { name: /Watchlist/i }).click();
+    if (isMobile) {
+      await page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('button', { name: /Taste/i }).click();
+    } else {
+      await page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('button', { name: /Taste Profile/i }).click();
+    }
+    await expect(page.getByRole('heading', { name: /Monthly taste timeline/i })).toBeVisible();
+
+    // Navigate to My Library -> Collections, create & rename a collection
+    if (isMobile) {
+      await page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('button', { name: /Library/i }).click();
+    } else {
+      await page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('button', { name: /My Library/i }).click();
+    }
+    await page.getByRole('tab', { name: /Collections/i }).click();
+    await page.getByLabel('Collection name').fill('Late Night Noir');
+    await page.getByRole('button', { name: /Create Collection/i }).click();
+    await expect(page.getByRole('heading', { name: 'Late Night Noir' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Rename collection Late Night Noir' }).click();
+    const renameInput = page.getByLabel('New collection name');
+    await renameInput.fill('Midnight Neo-Noir');
+    await page.getByRole('button', { name: 'Save Name', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Midnight Neo-Noir' })).toBeVisible();
+
+    // Check arrow-key roving focus in Explore Graph keyboard rail
+    if (isMobile) {
+      await page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('button', { name: /Graph/i }).click();
+    } else {
+      await page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('button', { name: /Explore Graph/i }).click();
+    }
+    const railButtons = page.locator('.graph-kbd-rail button');
+    await expect(railButtons.first()).toBeVisible();
+    await railButtons.first().focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(railButtons.nth(1)).toBeFocused();
+  });
 });
+

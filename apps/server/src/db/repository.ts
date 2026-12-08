@@ -34,7 +34,7 @@ export interface UserExportBundle {
 }
 
 export interface LibraryRepository {
-  createSession(): { userId: string; rawToken: string };
+  createSession(ttlMs?: number): { userId: string; rawToken: string; expiresAt: string };
   resolveSession(rawToken: string): { userId: string } | null;
 
   listEvents(userId: string): TasteEvent[];
@@ -175,32 +175,56 @@ export class SqliteLibraryRepository implements LibraryRepository {
         .prepare('INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)')
         .run(1, new Date().toISOString());
     }
+    if (!applied.has(2)) {
+      const cols = (
+        this.db.prepare("PRAGMA table_info('sessions')").all() as { name: string }[]
+      ).map((c) => c.name);
+      if (!cols.includes('expires_at')) {
+        this.db.exec('ALTER TABLE sessions ADD COLUMN expires_at TEXT;');
+      }
+      const fallbackExpiry = new Date(Date.now() + 180 * 86_400_000).toISOString();
+      this.db
+        .prepare('UPDATE sessions SET expires_at = ? WHERE expires_at IS NULL')
+        .run(fallbackExpiry);
+      this.db
+        .prepare('INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)')
+        .run(2, new Date().toISOString());
+    }
   }
 
-  createSession(): { userId: string; rawToken: string } {
+  createSession(ttlMs = 180 * 86_400_000): { userId: string; rawToken: string; expiresAt: string } {
     const userId = `usr_${crypto.randomUUID()}`;
     const rawToken = crypto.randomBytes(32).toString('hex');
     const tokenHash = hashToken(rawToken);
-    const now = new Date().toISOString();
+    const nowMs = Date.now();
+    const now = new Date(nowMs).toISOString();
+    const expiresAt = new Date(nowMs + ttlMs).toISOString();
 
     this.db.prepare('INSERT INTO users (id, created_at) VALUES (?, ?)').run(userId, now);
     this.db
-      .prepare('INSERT INTO sessions (token_hash, user_id, created_at, last_seen_at) VALUES (?, ?, ?, ?)')
-      .run(tokenHash, userId, now, now);
+      .prepare(
+        'INSERT INTO sessions (token_hash, user_id, created_at, last_seen_at, expires_at) VALUES (?, ?, ?, ?, ?)',
+      )
+      .run(tokenHash, userId, now, now, expiresAt);
 
-    return { userId, rawToken };
+    return { userId, rawToken, expiresAt };
   }
 
   resolveSession(rawToken: string): { userId: string } | null {
     if (!rawToken || rawToken.length < 32) return null;
     const tokenHash = hashToken(rawToken);
     const row = this.db
-      .prepare('SELECT user_id FROM sessions WHERE token_hash = ?')
-      .get(tokenHash) as { user_id: string } | undefined;
+      .prepare('SELECT user_id, expires_at FROM sessions WHERE token_hash = ?')
+      .get(tokenHash) as { user_id: string; expires_at: string | null } | undefined;
     if (!row) return null;
+    const nowIso = new Date().toISOString();
+    if (row.expires_at && row.expires_at <= nowIso) {
+      this.db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(tokenHash);
+      return null;
+    }
     this.db
       .prepare('UPDATE sessions SET last_seen_at = ? WHERE token_hash = ?')
-      .run(new Date().toISOString(), tokenHash);
+      .run(nowIso, tokenHash);
     return { userId: row.user_id };
   }
 

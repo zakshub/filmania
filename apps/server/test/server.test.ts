@@ -195,11 +195,16 @@ describe('FILMANIA Server API & Isolation Integration Tests', () => {
     expect(libAAfter.json().items).toHaveLength(0);
   });
 
-  it('normalizes MooreMetrics provider records accurately without leaking provider shape', () => {
+  it('normalizes MooreMetrics provider records accurately including remake version strings', () => {
     expect(parseTitleAndYear('The Man Who Knew Too Much (1956)')).toEqual({
       canonicalTitle: 'The Man Who Knew Too Much (1956)',
       displayTitle: 'The Man Who Knew Too Much',
       releaseYear: 1956,
+    });
+    expect(parseTitleAndYear('Suspiria (2018 version)')).toEqual({
+      canonicalTitle: 'Suspiria (2018 version)',
+      displayTitle: 'Suspiria',
+      releaseYear: 2018,
     });
     const norm = normalizeMooreMetricsItem(
       {
@@ -217,5 +222,45 @@ describe('FILMANIA Server API & Isolation Integration Tests', () => {
     expect(norm.scores['romance']).toBeNull();
     expect(norm.scores['music_focus']).toBeNull();
     expect(norm.provenance.synthetic).toBe(false);
+  });
+
+  it('blocks untrusted cross-origin credentialed requests, CSRF mutations, and expired sessions', async () => {
+    // 1. CORS must NOT reflect untrusted origins with credentials
+    const corsProbe = await app.inject({
+      method: 'GET',
+      url: '/api/v1/me/export',
+      headers: { origin: 'https://evil.example' },
+    });
+    expect(corsProbe.headers['access-control-allow-origin']).toBeUndefined();
+    expect(corsProbe.headers['access-control-allow-credentials']).toBeUndefined();
+
+    // 2. CSRF guard rejects cross-site mutations on /api/v1/me/*
+    const csrfSite = await app.inject({
+      method: 'POST',
+      url: '/api/v1/me/library/events',
+      headers: { 'sec-fetch-site': 'cross-site' },
+      payload: { contentId: 'syn-film-01', eventType: 'liked' },
+    });
+    expect(csrfSite.statusCode).toBe(403);
+    expect(csrfSite.json().error.code).toBe('CSRF_BLOCKED');
+
+    const csrfOrigin = await app.inject({
+      method: 'POST',
+      url: '/api/v1/me/collections',
+      headers: { host: 'filmania.app', origin: 'https://evil.example' },
+      payload: { name: 'Injected' },
+    });
+    expect(csrfOrigin.statusCode).toBe(403);
+    expect(csrfOrigin.json().error.code).toBe('CSRF_BLOCKED');
+
+    // 3. Server-side session expiry rejects replayed expired cookies
+    const expired = repo.createSession(-1000);
+    expect(repo.resolveSession(expired.rawToken)).toBeNull();
+    const expiredDel = await app.inject({
+      method: 'DELETE',
+      url: '/api/v1/me/data',
+      headers: { cookie: `filmania_sid=${expired.rawToken}` },
+    });
+    expect(expiredDel.statusCode).toBe(401);
   });
 });

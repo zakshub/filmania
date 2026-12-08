@@ -32,11 +32,19 @@ async function main() {
   const repository = new SqliteLibraryRepository(dbPath);
   const metadataProvider = new TmdbMetadataAdapter(process.env.TMDB_API_KEY);
 
+  const allowedOrigins = (process.env.FILMANIA_CORS_ORIGIN ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const trustProxy = process.env.FILMANIA_TRUST_PROXY === 'true' || process.env.FILMANIA_TRUST_PROXY === '1';
+
   const app = await createApp({
     catalog,
     repository,
     metadataProvider,
     staticDir,
+    allowedOrigins,
+    trustProxy,
   });
 
   const filmCat = catalog.getDomain('film');

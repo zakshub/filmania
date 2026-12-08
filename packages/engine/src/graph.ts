@@ -105,23 +105,53 @@ export function buildFocalGraph(
   const maxCrossPerNode = options.maxCrossEdgesPerNode ?? 3;
   const excludeSet = new Set(options.excludeIds ?? []);
 
-  const candidates: { content: ContentRecord; edge: GraphEdge }[] = [];
-  for (const item of catalog) {
+  const dims = getDimensionsForDomain(focal.domain);
+  const dimCount = dims.length;
+  const dimKeys = dims.map((d) => d.key);
+  const focalVec = new Float64Array(dimCount);
+  for (let k = 0; k < dimCount; k++) {
+    const v = focal.scores[dimKeys[k]!];
+    focalVec[k] = isValidScore(v) ? v : Number.NaN;
+  }
+
+  // Phase 1: Fast numeric scan to find top `limit` closest neighbors
+  const prelim: { content: ContentRecord; similarity: number }[] = [];
+  for (let i = 0; i < catalog.length; i++) {
+    const item = catalog[i]!;
     if (item.id === focal.id || item.domain !== focal.domain || excludeSet.has(item.id)) {
       continue;
     }
-    const edge = buildExplainedEdge(focal, item, 'focal-neighbor');
-    if (edge) {
-      candidates.push({ content: item, edge });
+    const cScores = item.scores;
+    let sq = 0;
+    let shared = 0;
+    for (let k = 0; k < dimCount; k++) {
+      const a = focalVec[k]!;
+      const b = cScores[dimKeys[k]!];
+      if (Number.isNaN(a) || typeof b !== 'number' || !Number.isFinite(b) || b < -4 || b > 4) {
+        continue;
+      }
+      const d = b - a;
+      sq += d * d;
+      shared++;
     }
+    if (shared < 4) continue;
+    const dist = Math.sqrt(sq / shared);
+    const cov = shared / dimCount;
+    const sim = Math.round((1 - Math.min(8, dist) / 8) * (0.9 + 0.1 * cov) * 1e6) / 1e6;
+    prelim.push({ content: item, similarity: sim });
   }
 
-  candidates.sort((a, b) => {
-    if (b.edge.similarity !== a.edge.similarity) return b.edge.similarity - a.edge.similarity;
+  prelim.sort((a, b) => {
+    if (b.similarity !== a.similarity) return b.similarity - a.similarity;
     return a.content.canonicalTitle.localeCompare(b.content.canonicalTitle);
   });
 
-  const selected = candidates.slice(0, limit);
+  // Phase 2: Construct rich explained edges only for the winning top `limit` neighbors
+  const selected: { content: ContentRecord; edge: GraphEdge }[] = [];
+  for (const p of prelim.slice(0, limit)) {
+    const edge = buildExplainedEdge(focal, p.content, 'focal-neighbor');
+    if (edge) selected.push({ content: p.content, edge });
+  }
   const edges: GraphEdge[] = selected.map((s) => s.edge);
   const degreeMap = new Map<string, number>();
   degreeMap.set(focal.id, selected.length);

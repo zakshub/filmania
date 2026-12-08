@@ -732,8 +732,30 @@ export function PhysicsGraph({
 
       {viewMode === 'canvas' ? (
         <div className="graph-canvas-wrap" ref={containerRef}>
-          {/* Keyboard-accessible node navigation twin */}
-          <div className="graph-kbd-rail" role="group" aria-label="Keyboard graph nodes">
+          {/* Keyboard-accessible node navigation twin with Arrow/Home/End roving focus */}
+          <div
+            className="graph-kbd-rail"
+            role="group"
+            aria-label="Keyboard graph nodes (use Arrow keys to navigate neighbors, Enter to recenter)"
+            onKeyDown={(e) => {
+              const buttons = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('button'));
+              const curIdx = buttons.indexOf(document.activeElement as HTMLButtonElement);
+              if (curIdx === -1 || buttons.length === 0) return;
+              if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                e.preventDefault();
+                buttons[(curIdx + 1) % buttons.length]?.focus();
+              } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                buttons[(curIdx - 1 + buttons.length) % buttons.length]?.focus();
+              } else if (e.key === 'Home') {
+                e.preventDefault();
+                buttons[0]?.focus();
+              } else if (e.key === 'End') {
+                e.preventDefault();
+                buttons[buttons.length - 1]?.focus();
+              }
+            }}
+          >
             {graph.nodes.map((node: GraphNode) => (
               <button
                 key={node.id}

@@ -165,6 +165,79 @@ export function TasteProfileView({
         )}
       </div>
 
+      {/* Longitudinal Monthly Taste Timeline */}
+      {profile && profile.timeline.length > 0 && (
+        <div className="editorial-panel">
+          <div className="section-head" style={{ flexWrap: 'wrap' }}>
+            <div>
+              <span className="eyebrow">Longitudinal Evolution</span>
+              <h2 className="section-title">Monthly taste timeline</h2>
+            </div>
+            <span className="mono" style={{ fontSize: '0.74rem', color: 'var(--ink-muted)' }}>
+              {profile.timeline.length} active {profile.timeline.length === 1 ? 'month' : 'months'}
+            </span>
+          </div>
+          <ol
+            style={{
+              listStyle: 'none',
+              padding: 0,
+              margin: 0,
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+              gap: 12,
+            }}
+          >
+            {profile.timeline.map((point) => (
+              <li
+                key={point.month}
+                style={{
+                  padding: '12px 14px',
+                  background: 'var(--surface-3)',
+                  border: '1px solid var(--border-subtle)',
+                  borderRadius: 'var(--radius-xs)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 6,
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+                  <strong className="mono" style={{ fontSize: '0.84rem', color: 'var(--ink-primary)' }}>
+                    {point.month}
+                  </strong>
+                  <span className="mono" style={{ fontSize: '0.7rem', color: 'var(--ink-muted)' }}>
+                    +{point.positiveCount} / −{point.negativeCount} ({point.eventCount})
+                  </span>
+                </div>
+                {point.topDimensions.length > 0 ? (
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                    {point.topDimensions.map((td) => (
+                      <span
+                        key={td.key}
+                        className="mono"
+                        style={{
+                          fontSize: '0.68rem',
+                          padding: '2px 6px',
+                          borderRadius: 'var(--radius-xs)',
+                          border: '1px solid var(--border-subtle)',
+                          color: td.value >= 0 ? 'var(--accent)' : 'var(--cool)',
+                        }}
+                      >
+                        {td.label} {td.value >= 0 ? '+' : ''}
+                        {td.value.toFixed(1)}
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <span style={{ fontSize: '0.74rem', color: 'var(--ink-muted)' }}>
+                    No dominant positive dimensions recorded
+                  </span>
+                )}
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+
       {/* Optional Saved Viewing Contexts (User-Controlled, Never Auto-Inferred) */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 24 }}>
         <div className="editorial-panel">

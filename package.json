@@ -18,6 +18,7 @@
     "typecheck": "npm --workspace=@filmania/engine run build && npm --workspace=@filmania/server run typecheck && npm --workspace=@filmania/web run typecheck",
     "test": "npm --workspace=@filmania/engine run test && npm --workspace=@filmania/server run test && npm --workspace=@filmania/web run test",
     "test:e2e": "playwright test",
+    "eval:recommend": "tsx packages/engine/eval/run-evaluation.ts",
     "sync:catalog": "npm --workspace=@filmania/server run sync:catalog",
     "lint": "eslint packages apps --ext .ts,.tsx"
   },
