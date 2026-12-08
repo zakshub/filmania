@@ -57,7 +57,7 @@ The product preserves the central discovery mechanics demonstrated by MovieDive 
 | [Acceptance Criteria](./docs/ACCEPTANCE_CRITERIA.md) | Release gates |
 | [Decisions](./docs/DECISIONS.md) | Recorded decisions and open questions |
 | [Risks and Dependencies](./docs/RISKS_AND_DEPENDENCIES.md) | Delivery risks |
-| [Progress Report](./docs/PROGRESS_REPORT.md) | Verified project state |
+| [Progress Report](./docs/PROGRESS_REPORT.md) | Verified project state |\n| [Implementation Roadmap](./docs/IMPLEMENTATION_ROADMAP.md) | Delivery phases and exit gates |\n| [GitHub Project Plan](./docs/PROJECT_PLAN.md) | Issue backlog and board configuration/status |
 
 ## Important distinction
 
