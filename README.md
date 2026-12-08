@@ -53,5 +53,15 @@ node apps/server/dist/index.js
 | [Decisions Log](./docs/DECISIONS.md) | Architectural and product ADRs (D-001 to D-011) |
 | [Deployment Guide](./docs/DEPLOYMENT.md) | Local dev, catalog sync, Docker, health check, DB backup |
 | [QA Report](./docs/QA_REPORT.md) | Exact test commands, E2E, graph perf, and WCAG 2.2 AA axe-core outcomes |
+| [Post-Implementation Audit & PR #45 Review](./docs/POST_IMPLEMENTATION_AUDIT.md) | Independent state verification, 14-domain PR #45 review, severity defect register |
+| [Licensing & Data Independence Strategy](./docs/LICENSING_AND_DATA_STRATEGY.md) | 10-attribute legal audit across 11 providers + Route A & Route B execution plans |
+| [Recommendation Evaluation Plan](./docs/RECOMMENDATION_EVALUATION_PLAN.md) | Mode A & Mode B evaluation framework, genre baseline, and blinded human judging protocol |
+| [Recommendation Evaluation Results](./docs/RECOMMENDATION_EVALUATION_RESULTS.md) | Reproducible `npm run eval:recommend` metrics separated from pending human/user evaluation |
+| [User Validation Plan](./docs/USER_VALIDATION_PLAN.md) | 10–15 participant usability & discovery validation protocol, consent, scenarios, template |
+| [User Validation Findings & UX Review](./docs/USER_VALIDATION_FINDINGS.md) | Pre-fieldwork ledger (`0/10–15`), `zakshub/designer` & `zakshub/studio` review, prioritized backlog |
+| [Production Readiness Assessment](./docs/PRODUCTION_READINESS.md) | 16-domain ops/security/a11y readiness, `N=12,926` benchmarks, manual AT testing protocol |
+| [Controlled Beta Release Plan](./docs/BETA_RELEASE_PLAN.md) | 4-stage rollout (Internal Alpha → Closed Beta → Expanded Beta → Public Launch) |
+| [Launch Checklist](./docs/LAUNCH_CHECKLIST.md) | Binary evidence-gated Go/No-Go checklist |
 | [GitHub Project Plan](./docs/PROJECT_PLAN.md) | Verified Project #3 structure, views, and backlog summary |
-| [Progress Report](./docs/PROGRESS_REPORT.md) | Milestone status, verified work, blockers, and roadmap |
+| [Progress Report](./docs/PROGRESS_REPORT.md) | Synchronized milestone status, verified work, blockers, and next steps |
+

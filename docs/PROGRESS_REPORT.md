@@ -1,42 +1,63 @@
 # FILMANIA Progress Report
 
-**Date:** 2026-12-08  
-**Repository:** https://github.com/zakshub/filmania  
-**Dedicated GitHub Project Board (verified):** https://github.com/users/zakshub/projects/3
+- **Updated:** 2026-12-08
+- **Repository:** `https://github.com/zakshub/filmania`
+- **Active Implementation Branch / PR:** `feat/1-foundation` → PR `#45` (`https://github.com/zakshub/filmania/pull/45`, **awaiting explicit owner approval — not auto-merged**)
+- **Dedicated GitHub Project Board:** Project `#3` (`https://github.com/users/zakshub/projects/3`)
+- **Production Launch Readiness Verdict:** **NOT PRODUCTION READY** (see [`docs/PRODUCTION_READINESS.md`](./PRODUCTION_READINESS.md) & [`docs/LAUNCH_CHECKLIST.md`](./LAUNCH_CHECKLIST.md))
 
-## Current Delivery Status
+---
 
-**Stage:** End-to-end v0.1.0 + v0.2.0 core platform implemented, built, and verified (awaiting PR merge and owner production licensing decision #14).
+## 1. Completed & Independently Verified
 
-## Completed & Verified in This Milestone
+### Milestone 1 Foundation (PR #45 Baseline + Hardening Pass)
+1. **Independent Post-Implementation Audit & PR #45 Review ([`docs/POST_IMPLEMENTATION_AUDIT.md`](./POST_IMPLEMENTATION_AUDIT.md)):**
+   - Audited all 14 domains (product coverage, engine math, 12D integrity, provenance, API security, DB isolation, sessions, frontend, physics, a11y, full-scale performance, tests, dependencies, deployment).
+   - Identified 12 defects (`DEF-01`–`DEF-12`); **remediated and regression-tested all engineering defects fixable inside PR #45**:
+     - **Security (`DEF-03`, `DEF-07`):** Replaced permissive credentialed CORS (`origin: true`) with strict `FILMANIA_CORS_ORIGIN` allowlist (default same-origin), added cross-site CSRF `preHandler` (`403 CSRF_BLOCKED`), added `FILMANIA_TRUST_PROXY`, and added SQLite Migration `v2` enforcing server-side 180-day session `expires_at` + pruning.
+     - **Full-Catalogue Performance (`DEF-04`):** Refactored `@filmania/engine` to two-phase numeric-first scoring — verified at full `N = 12,926` films: **Mode A `459.7ms → 48.7ms` (9.4×)**, **Mode B (10 refs) `3,981.9ms → 101.8ms` (39.1×)**, **Focal Graph `427.6ms → 51.5ms` (8.3×)**.
+     - **Confidence Calibration (`DEF-08`):** Factored alignment similarity into `deriveConfidence()` + added compromise tension notice (`0/20` High-confidence overclaims on contradictory preferences).
+     - **Real Data Parsing (`DEF-09`):** Broadened remake year regex in `mooremetrics.ts` to parse `(YYYY version)` titles.
+     - **Acceptance Criteria & UX (`DEF-10`):** Added roving keyboard arrow navigation on `.graph-kbd-rail` (`#31`), inline collection renaming UI (`#34`), URL query-parameter state persistence across reload (`#37`), and longitudinal Monthly Taste Timeline display in `TasteProfileView`.
+2. **Reproducible Recommendation Evaluation Framework (`npm run eval:recommend`):**
+   - Built [`packages/engine/eval/benchmark-dataset.ts`](../packages/engine/eval/benchmark-dataset.ts) (48 synthetic films across 16 archetypes with realistic overlapping genres), [`packages/engine/eval/run-evaluation.ts`](../packages/engine/eval/run-evaluation.ts), and [`packages/engine/eval/human-judgements.template.json`](../packages/engine/eval/human-judgements.template.json).
+   - Verified offline results ([`docs/RECOMMENDATION_EVALUATION_RESULTS.md`](./RECOMMENDATION_EVALUATION_RESULTS.md)): Mode A 12D `NDCG@5 = 0.9668` vs. Genre Baseline `0.7314` (`+0.2354`); Mode B `mean-similarity` `0.9612` vs. `centroid` `0.9064` vs. Genre Baseline `0.6338`; **`100.00%` explanation grounding (`1,256/1,256` claims, `0` violations)**.
+3. **Licensing Investigation & Strategy ([`docs/LICENSING_AND_DATA_STRATEGY.md`](./LICENSING_AND_DATA_STRATEGY.md)):**
+   - Completed 10-attribute legal/licensing audit across 11 sources (MooreMetrics, TMDB, Wikidata CC0, Wikipedia CC BY-SA, Trakt v2, TheTVDB v4, OMDb, MovieLens/Tag Genome, Fanart.tv, IMDb, JustWatch).
+   - Authored full **Route A (Licensed Provider Integration)** and **Route B (Independent CC0 + Calibrated Scoring Pipeline)** execution plans plus ready-to-send MooreMetrics and TMDB commercial permission templates.
+4. **Validation, Readiness & Controlled Rollout Programmes Authored (Not Yet Executed):**
+   - [`docs/RECOMMENDATION_EVALUATION_PLAN.md`](./RECOMMENDATION_EVALUATION_PLAN.md)
+   - [`docs/USER_VALIDATION_PLAN.md`](./USER_VALIDATION_PLAN.md) & [`docs/USER_VALIDATION_FINDINGS.md`](./USER_VALIDATION_FINDINGS.md) (incl. `zakshub/designer` & `zakshub/studio` expert review; `0/10–15` fieldwork sessions honestly logged as pending)
+   - [`docs/PRODUCTION_READINESS.md`](./PRODUCTION_READINESS.md) (16 domains + manual screen-reader audit protocol)
+   - [`docs/BETA_RELEASE_PLAN.md`](./BETA_RELEASE_PLAN.md) & [`docs/LAUNCH_CHECKLIST.md`](./LAUNCH_CHECKLIST.md)
+5. **Verification Suite Status (2026-12-08 on `feat/1-foundation`):**
+   - `npm run lint`: **PASS** (`0` errors)
+   - `npm run typecheck`: **PASS**
+   - `npm run test`: **PASS** (`25/25`: 15 engine/eval + 7 server/security + 3 web physics)
+   - `npm run build`: **PASS**
+   - `npm run test:e2e`: **PASS** (`8/8` Desktop `1440×900` + Mobile `393×852`, `58.9 / 58.6 fps`, `0` WCAG 2.2 AA axe-core critical/serious violations)
+   - `npm run eval:recommend`: **PASS**
+   - `npm audit --omit=dev`: **PASS** (`0` production vulnerabilities; 3 dev-only `vitest@3` advisories tracked separately)
 
-1. **Phases 01–03 (Audit, Verified Research, Data Rights & Project Tracking):**
-   - Audited repository, `zakshub/designer`, `zakshub/studio`, and `zakshub/project-os` (`docs/REPOSITORY_AUDIT.md`).
-   - Verified all **twelve MovieDive film dimensions** and **twelve ShowDive series dimensions** directly from the official MooreMetrics Dive API v2.0.0 (`docs/DATA_SOURCES.md`).
-   - Completed sourced competitive & licensing audit across MovieDive, Letterboxd, TMDB, IMDb, JustWatch, and Wikidata (`docs/COMPETITIVE_RESEARCH.md`, `docs/DATA_SOURCES.md`).
-   - Created and verified dedicated **FILMANIA GitHub Project #3** (https://github.com/users/zakshub/projects/3), linked to `zakshub/filmania`, with all 9 required fields, all 7 views, **44 issues**, and **35 verified sub-issue links**.
-2. **Phases 04–05 (UX Architecture, Visual Identity & Design System):**
-   - Applied `zakshub/designer` 12-Step Visual Decision Protocol and 6-Axis Anti-Monotony Audit (`docs/DESIGN_SYSTEM.md`).
-   - Built two perceptually rebalanced WCAG 2.2 AA companion themes: **Projection Room** (dark mineral charcoal + 35mm amber) and **Archival Programme** (warm archival paper + deep sienna).
-   - Built FILMANIA's signature data-true **12-Axis Film Fingerprint Glyph** (`apps/web/src/components/FilmFingerprint.tsx`), preventing fabricated movie posters and visually exposing missing (`null`) dimensions as gaps.
-3. **Phases 06–12 (Engine, Server, Discovery Modes, Physics Graph, Comparison, Library, Taste & Series Architecture):**
-   - **`@filmania/engine`:** Pure deterministic Mode A (weighted RMS), Mode B (`mean-similarity`, `centroid`, `max-similarity`), evidence-grounded explanations & confidence, bounded graph builder, 2–4 film comparison, 16-bin histograms & percentiles, and longitudinal evolving taste (180d enduring vs. 21d recent drift + context isolation).
-   - **`@filmania/server`:** Fastify 5 API (`/api/v1/*`), Zod v4 validation, Helmet CSP, rate limiting, SQLite (`node:sqlite` + PostgreSQL-ready `LibraryRepository`), SHA-256 `HttpOnly` sessions with verified cross-user isolation, export/delete privacy controls, `MooreMetricsSnapshotProvider`, `SyntheticFixtureProvider`, optional `TmdbMetadataAdapter`, and polite local catalog sync CLI (`scripts/sync-catalog.ts`).
-   - **`@filmania/web`:** Complete responsive UI for Discover (Mode A + Mode B), Explore Graph (high-DPI Canvas 2D physics simulation with Hooke springs, repulsion, collision separation, pointer/touch drag + fling momentum, damping, zoom/pan, tuning, reduced motion, keyboard rail, and Accessible Table twin), Compare (2–4 overlaid fingerprints + sortable matrix), Film Detail dossier, My Library (independent Watchlist, Watched, Ratings, Likes/Dislikes, Dismissed, Saved Discoveries, Collections), Taste Profile (enduring vs. drift + user-defined Viewing Contexts + event ledger + privacy controls), and Films/Series domain switching.
-4. **Phase 13 (Verification, Accessibility, Security & Release Prep):**
-   - `npm audit --omit=dev`: **0 production vulnerabilities**.
-   - `npm run lint`, `npm run typecheck`, `npm run test` (22 unit/integration/physics tests), `npm run build`, and `npm run test:e2e` (6/6 Desktop `1440×900` + Mobile `393×851` Playwright tests including real drag + 58–59 FPS perf measurement + WCAG 2.2 AA `axe-core` with 0 serious/critical violations) all pass (`docs/QA_REPORT.md`).
-   - Verified locally against a polite gitignored snapshot of **1,500 real MovieDive films + 500 ShowDive series**.
-   - Added production `Dockerfile`, `.github/workflows/ci.yml`, `.env.example`, and `docs/DEPLOYMENT.md`.
+---
 
-## Remaining Blockers & Open Roadmap Items
+## 2. Incomplete, Unverified & Blocked Work (Honest Status)
 
-1. **CRITICAL BLOCKER — Issue [#14](https://github.com/zakshub/filmania/issues/14) (Owner Decision):** Written permission & commercial/caching agreement from Philadelphia Psychometric Matching LLC (MooreMetrics) before public production deployment with MovieDive scores (or approval to launch an independent Wikidata CC0 scoring pipeline).
-2. **Issue [#28](https://github.com/zakshub/filmania/issues/28) (Backlog — v0.2.0):** Build a small labelled relevance evaluation set and benchmark Mode B aggregation strategies empirically.
-3. **Issue [#36](https://github.com/zakshub/filmania/issues/36) (Backlog — v0.3.0):** User validation study on saved viewing contexts and whether opt-in time-of-day intent adds measurable satisfaction.
-4. **Issue [#11](https://github.com/zakshub/filmania/issues/11) (In Progress — v0.3.0):** Season/episode hierarchy UI and deeper ShowDive series polish (underlying model & ShowDive adapter are already live).
-5. **GitHub Project #3 Web UI Polish (API limitation):** Optionally set Roadmap date axis (`Start Date` / `Target Date`) and table `Group by` / `Sort by` defaults in GitHub Web UI.
+| Category | Item | Current Status | Blocking Dependency / Owner Action |
+| --- | --- | :---: | --- |
+| **Owner Approval** | PR `#45` review, merge to `main`, and clean `main` checkout verification | **BLOCKED (Owner)** | Explicit owner approval required to merge PR `#45` |
+| **Licensing (Critical)** | Issue `#14` — Route A written licenses (MooreMetrics + TMDB) OR Route B independent CC0 + calibrated scoring pipeline | **BLOCKED (Owner/Legal)** | Owner decision on Route A vs. Route B + outreach / counsel review |
+| **Metadata Enrichment** | Wikidata CC0 batch enrichment (`wikipediaUrl` -> QID -> non-remake release years, directors, IDs) | **UNIMPLEMENTED** | Scheduled next milestone (benefits both Route A & Route B) |
+| **Human Evaluation** | Issue `#28` — Blinded human relevance evaluation (`>= 5` raters, Cohen's $\kappa \ge 0.60$) | **PENDING (`0` judgements)** | Blocked on cleared real-film corpus (`#14`) |
+| **User Validation** | Moderated 10–15 participant usability & discovery study | **PENDING (`0/10–15`)** | Blocked on cleared real-film corpus (`#14`) |
+| **Manual Accessibility** | Manual NVDA, VoiceOver (macOS/iOS), TalkBack, 200% zoom & Forced Colors audit | **UNVERIFIED** | Scheduled for Stage 1 Alpha before Closed Beta |
+| **Production Infra** | PostgreSQL `LibraryRepository`, managed staging host + TLS, automated backups/restore drill, observability & load test | **UNIMPLEMENTED** | Scheduled for Stage 1 Alpha & Stage 3 Expanded Beta |
+| **Legal Docs** | Counsel-reviewed Terms of Service & Privacy Policy | **BLOCKED (Legal)** | Required before Stage 2 Closed Beta |
 
-## Next Milestone
+---
 
-Resolve Issue [#14](https://github.com/zakshub/filmania/issues/14) (production data licensing / optional TMDB commercial terms), conduct the Mode B relevance evaluation study ([#28](https://github.com/zakshub/filmania/issues/28)), add optional account upgrade (email/OAuth) on top of the existing `users` table, and perform manual assistive-technology screen-reader review before `v1.0.0`.
+## 3. Recommended Next Milestone Sequence
+
+1. **Owner Decisions Now:** (a) Review and approve PR `#45` for merge to `main`, and (b) authorize Route A licensing outreach (MooreMetrics & TMDB templates in [`docs/LICENSING_AND_DATA_STRATEGY.md`](./LICENSING_AND_DATA_STRATEGY.md)) and/or green-light Route B independent scoring prep.
+2. **Immediately Post-Merge:** Independently verify clean `main` checkout, implement PostgreSQL `LibraryRepository` + Wikidata CC0 enrichment bridge, stand up private Stage 1 Staging Alpha, and execute the Manual Assistive-Technology Screen-Reader Audit.
+3. **Once Real-Film Data Is Legally Cleared:** Execute Blinded Human Relevance Evaluation (`#28`) and the 10–15 Participant Usability Study before opening Stage 2 Closed Beta (`20–30` invited users).

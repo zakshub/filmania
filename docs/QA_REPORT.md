@@ -35,4 +35,19 @@ Captured live during Playwright drag interaction tests (`e2e/filmania.spec.ts`):
 
 - **WCAG 2.2 AA certification claim:** Automated `axe-core` scans + keyboard focus verification pass with 0 serious/critical issues, and all contrast tokens were mathematically verified, but FILMANIA does not claim formal third-party WCAG certification without an independent manual screen-reader audit (VoiceOver / NVDA / TalkBack).
 - **Recommendation quality evaluation (#28):** Engine determinism, math invariants, and explanation faithfulness are fully unit-tested; empirical relevance/diversity evaluation against a labelled user set remains queued in Backlog (#28).
-- **Production licensing gate (#14):** Live public/commercial deployment with MooreMetrics dimension scores remains gated on written owner permission from Philadelphia Psychometric Matching LLC.
+- **Production licensing gate (#14):** Live public/commercial deployment with MooreMetrics dimension scores remains gated on written owner permission from MooreMetrics LLC (or independent Route B corpus — see `docs/LICENSING_AND_DATA_STRATEGY.md`).
+
+## 5. Post-Implementation Hardening Verification Addendum (2026-12-08)
+
+Following the 14-domain PR #45 review (`docs/POST_IMPLEMENTATION_AUDIT.md`), the suite was expanded and re-verified green on `feat/1-foundation`:
+
+| Check | Exact Command | Post-Hardening Outcome |
+|---|---|---|
+| **Engine + Eval Harness Tests** | `npm --workspace=@filmania/engine run test` | **PASS — 15 / 15** (added `test/evaluation.test.ts` verifying 100% explanation grounding, confidence calibration & human Cohen's $\kappa$ scorer) |
+| **Server API & Security Tests** | `npm --workspace=@filmania/server run test` | **PASS — 7 / 7** (added strict CORS non-reflection, `403 CSRF_BLOCKED`, expired-session `401`, and `(2018 version)` remake parser regression tests) |
+| **Web Physics Tests** | `npm --workspace=@filmania/web run test` | **PASS — 3 / 3** |
+| **Playwright E2E (Desktop + Mobile)** | `npm run test:e2e` | **PASS — 8 / 8** (`39.7s`; added URL persistence across reload, collection inline rename, monthly taste timeline, and roving arrow-key navigation on `.graph-kbd-rail`; measured `58.9 FPS` desktop / `58.6 FPS` mobile; `0` WCAG 2.2 AA critical/serious axe-core violations) |
+| **Recommendation Evaluation Harness** | `npm run eval:recommend` | **PASS** — Mode A 12D `NDCG@5 = 0.9668` vs. Genre Baseline `0.7314`; `1,256/1,256` (`100.00%`) grounded claims; `0/20` contradictory High-confidence overclaims; Human evaluation explicitly `PENDING_HUMAN_COLLECTION` (`0` entries) |
+| **Full-Catalogue Engine Latency (`N = 12,926`)** | Two-phase numeric benchmark | **PASS** — Mode A `48.7 ms` (9.4× faster), Mode B 10-ref `101.8 ms` (39.1× faster), Focal Graph `51.5 ms` (8.3× faster) |
+| **Production Dependency Audit** | `npm audit --omit=dev` | **PASS — `0 vulnerabilities`** (3 dev-only `vitest@3` advisories tracked separately in `docs/PRODUCTION_READINESS.md`) |
+
