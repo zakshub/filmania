@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1000" viewBox="0 0 1440 1000">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#111719"/><stop offset="1" stop-color="#202728"/></linearGradient>
+  <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#283132"/><stop offset="1" stop-color="#1d2627"/></linearGradient>
+  <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2a66b"/><stop offset="1" stop-color="#d65e48"/></linearGradient>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="18"/></filter>
+  <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>
+  <pattern id="grain" width="120" height="120" patternUnits="userSpaceOnUse"><circle cx="11" cy="9" r=".7" fill="#fff" opacity=".08"/><circle cx="75" cy="42" r=".6" fill="#fff" opacity=".05"/><circle cx="40" cy="98" r=".8" fill="#fff" opacity=".04"/></pattern>
+</defs>
+<rect width="1440" height="1000" fill="url(#bg)"/>
+<rect width="1440" height="1000" fill="url(#grain)"/>
+<circle cx="1050" cy="490" r="330" fill="#d65e48" opacity=".07" filter="url(#shadow)"/>
+<path d="M0 88H1440" stroke="#697575" opacity=".28"/>
+<g font-family="Arial, Helvetica, sans-serif">
+  <text x="64" y="55" fill="#f1eee5" font-size="25" letter-spacing="4" font-weight="700">FILMANIA</text>
+  <text x="64" y="73" fill="#a8b0aa" font-size="8" letter-spacing="3">A CINEMATIC DISCOVERY ENGINE</text>
+  <text x="875" y="54" fill="#aab2ad" font-size="12" letter-spacing="1">DISCOVER</text>
+  <text x="980" y="54" fill="#f2a66b" font-size="12" letter-spacing="1">EXPLORE</text>
+  <text x="1080" y="54" fill="#aab2ad" font-size="12" letter-spacing="1">MY LIBRARY</text>
+  <text x="1202" y="54" fill="#aab2ad" font-size="12" letter-spacing="1">TASTE PROFILE</text>
+  <circle cx="1370" cy="49" r="16" fill="#344041"/><text x="1365" y="54" fill="#eee9dd" font-size="12">Z</text>
+  <text x="64" y="145" fill="#d7d9d1" font-size="11" letter-spacing="3">YOUR NEXT FILM IS CLOSER THAN YOU THINK</text>
+  <text x="64" y="204" fill="#f3eee3" font-family="Georgia, serif" font-size="56">Find your kind</text>
+  <text x="64" y="260" fill="#f3eee3" font-family="Georgia, serif" font-size="56" font-style="italic">of cinema.</text>
+  <text x="66" y="296" fill="#aab2ad" font-size="14">Discover films through the qualities that make them resonate.</text>
+  <text x="66" y="318" fill="#aab2ad" font-size="14">Not just genre. Not just popularity. Your own cinematic language.</text>
+  <rect x="64" y="350" width="250" height="54" rx="4" fill="url(#accent)"/>
+  <text x="88" y="383" fill="#211f1c" font-size="13" font-weight="700" letter-spacing="1">DESCRIBE WHAT YOU WANT ↗</text>
+  <rect x="328" y="350" width="244" height="54" rx="4" fill="none" stroke="#788381"/>
+  <text x="352" y="383" fill="#e7e4d9" font-size="13" letter-spacing=".5">START FROM FILMS YOU LIKE</text>
+  <text x="64" y="461" fill="#f1eee5" font-size="12" letter-spacing="2">EXPLORE A FILM'S NEIGHBOURHOOD</text>
+  <text x="64" y="484" fill="#9da8a2" font-size="11">Drag a film. Follow its connections. Find an unexpected next watch.</text>
+</g>
+<!-- graph field -->
+<rect x="54" y="510" width="900" height="414" rx="8" fill="#172021" stroke="#53605d" stroke-opacity=".45"/>
+<g stroke-linecap="round" fill="none">
+ <path d="M478 712L270 632M478 712L690 595M478 712L740 800M478 712L260 825M478 712L530 560M478 712L570 866M270 632L170 760M270 632L390 570M690 595L820 680M690 595L740 800M740 800L570 866M260 825L170 760M260 825L390 570M390 570L530 560M530 560L690 595M170 760L478 712M820 680L740 800" stroke="#b7c1b9" stroke-opacity=".42" stroke-width="1.2"/>
+ <path d="M478 712L270 632M478 712L690 595M478 712L740 800" stroke="#e9a06b" stroke-opacity=".8" stroke-width="3"/>
+ <path d="M478 712L530 560M478 712L570 866" stroke="#e9a06b" stroke-opacity=".5" stroke-width="2"/>
+</g>
+<g font-family="Arial, Helvetica, sans-serif">
+ <g transform="translate(395 674)"><rect width="168" height="76" rx="5" fill="#d56b50" opacity=".18" filter="url(#soft)"/><rect width="168" height="76" rx="5" fill="#e5a06d" stroke="#f2c39a"/><text x="14" y="29" fill="#252321" font-size="9" letter-spacing="2">CENTRE FILM</text><text x="14" y="53" fill="#242321" font-family="Georgia,serif" font-size="19">The Favourite</text></g>
+ <g transform="translate(190 599)"><rect width="160" height="61" rx="4" fill="#2b3737" stroke="#71807a"/><text x="12" y="23" fill="#aeb9b0" font-size="9">01  /  CLOSE MATCH</text><text x="12" y="43" fill="#f1eee5" font-family="Georgia,serif" font-size="16">The Lobster</text></g>
+ <g transform="translate(610 563)"><rect width="164" height="61" rx="4" fill="#2b3737" stroke="#71807a"/><text x="12" y="23" fill="#aeb9b0" font-size="9">02  /  SHARED TONE</text><text x="12" y="43" fill="#f1eee5" font-family="Georgia,serif" font-size="16">Poor Things</text></g>
+ <g transform="translate(675 770)"><rect width="174" height="61" rx="4" fill="#2b3737" stroke="#71807a"/><text x="12" y="23" fill="#aeb9b0" font-size="9">03  /  NARRATIVE DNA</text><text x="12" y="43" fill="#f1eee5" font-family="Georgia,serif" font-size="16">The Square</text></g>
+ <g transform="translate(178 794)"><rect width="164" height="61" rx="4" fill="#2b3737" stroke="#71807a"/><text x="12" y="23" fill="#aeb9b0" font-size="9">04  /  CHARACTER</text><text x="12" y="43" fill="#f1eee5" font-family="Georgia,serif" font-size="16">Phantom Thread</text></g>
+ <g transform="translate(448 530)"><rect width="164" height="61" rx="4" fill="#2b3737" stroke="#71807a"/><text x="12" y="23" fill="#aeb9b0" font-size="9">05  /  ATMOSPHERE</text><text x="12" y="43" fill="#f1eee5" font-family="Georgia,serif" font-size="16">The Handmaiden</text></g>
+ <g transform="translate(485 840)"><rect width="164" height="61" rx="4" fill="#2b3737" stroke="#71807a"/><text x="12" y="23" fill="#aeb9b0" font-size="9">06  /  COMPLEXITY</text><text x="12" y="43" fill="#f1eee5" font-family="Georgia,serif" font-size="16">Burning</text></g>
+ <g transform="translate(90 733)"><rect width="158" height="61" rx="4" fill="#2b3737" stroke="#71807a"/><text x="12" y="23" fill="#aeb9b0" font-size="9">07  /  THEMES</text><text x="12" y="43" fill="#f1eee5" font-family="Georgia,serif" font-size="16">Dogtooth</text></g>
+ <g transform="translate(755 650)"><rect width="164" height="61" rx="4" fill="#2b3737" stroke="#71807a"/><text x="12" y="23" fill="#aeb9b0" font-size="9">08  /  STRUCTURE</text><text x="12" y="43" fill="#f1eee5" font-family="Georgia,serif" font-size="16">Birdman</text></g>
+</g>
+<!-- right rail -->
+<rect x="982" y="130" width="404" height="794" rx="8" fill="url(#panel)" stroke="#53605d" stroke-opacity=".55"/>
+<g font-family="Arial, Helvetica, sans-serif">
+ <text x="1014" y="173" fill="#e9a06b" font-size="10" letter-spacing="2">YOUR DISCOVERY PROFILE</text>
+ <text x="1014" y="208" fill="#f2eee4" font-family="Georgia,serif" font-size="27">Tune the experience</text>
+ <text x="1014" y="235" fill="#aab2ad" font-size="12">Choose the qualities that matter to you.</text>
+ <text x="1014" y="286" fill="#e8e4da" font-size="13">Intellectual demand</text><text x="1348" y="286" fill="#e9a06b" font-size="12" text-anchor="end">+0.72</text>
+ <rect x="1014" y="302" width="340" height="5" rx="2.5" fill="#56615e"/><rect x="1014" y="302" width="268" height="5" rx="2.5" fill="url(#accent)"/><circle cx="1282" cy="304.5" r="7" fill="#f0b27f" stroke="#273131" stroke-width="2"/>
+ <text x="1014" y="326" fill="#8f9b95" font-size="9">EASY WATCHING</text><text x="1354" y="326" fill="#8f9b95" font-size="9" text-anchor="end">DEMANDING</text>
+ <text x="1014" y="372" fill="#e8e4da" font-size="13">Narrative ambiguity</text><text x="1348" y="372" fill="#e9a06b" font-size="12" text-anchor="end">+0.58</text>
+ <rect x="1014" y="388" width="340" height="5" rx="2.5" fill="#56615e"/><rect x="1014" y="388" width="246" height="5" rx="2.5" fill="url(#accent)"/><circle cx="1260" cy="390.5" r="7" fill="#f0b27f" stroke="#273131" stroke-width="2"/>
+ <text x="1014" y="412" fill="#8f9b95" font-size="9">CLEAR AND DIRECT</text><text x="1354" y="412" fill="#8f9b95" font-size="9" text-anchor="end">AMBIGUOUS</text>
+ <text x="1014" y="458" fill="#e8e4da" font-size="13">Emotional intensity</text><text x="1348" y="458" fill="#e9a06b" font-size="12" text-anchor="end">+0.35</text>
+ <rect x="1014" y="474" width="340" height="5" rx="2.5" fill="#56615e"/><rect x="1014" y="474" width="220" height="5" rx="2.5" fill="url(#accent)"/><circle cx="1234" cy="476.5" r="7" fill="#f0b27f" stroke="#273131" stroke-width="2"/>
+ <text x="1014" y="498" fill="#8f9b95" font-size="9">SUBDUED</text><text x="1354" y="498" fill="#8f9b95" font-size="9" text-anchor="end">INTENSE</text>
+ <path d="M1014 532H1354" stroke="#66716d" opacity=".4"/>
+ <text x="1014" y="568" fill="#e9a06b" font-size="10" letter-spacing="2">WHY THESE CONNECTIONS?</text>
+ <text x="1014" y="602" fill="#f0ece2" font-family="Georgia,serif" font-size="20">The films share a pattern.</text>
+ <text x="1014" y="630" fill="#aab2ad" font-size="12">The closest neighbours align on the</text>
+ <text x="1014" y="649" fill="#aab2ad" font-size="12">dimensions you weighted most heavily.</text>
+ <g fill="#e9a06b"><circle cx="1020" cy="690" r="3"/><circle cx="1020" cy="720" r="3"/><circle cx="1020" cy="750" r="3"/></g>
+ <text x="1034" y="694" fill="#e4e2d9" font-size="12">Narrative complexity</text>
+ <text x="1034" y="724" fill="#e4e2d9" font-size="12">Darkly comic atmosphere</text>
+ <text x="1034" y="754" fill="#e4e2d9" font-size="12">Unconventional character dynamics</text>
+ <rect x="1014" y="798" width="340" height="1" fill="#66716d" opacity=".4"/>
+ <text x="1014" y="835" fill="#aab2ad" font-size="11">CONCEPT SCREEN · DATA IS ILLUSTRATIVE</text>
+ <text x="1014" y="862" fill="#8d9993" font-size="10">Visual direction only. Not a live recommendation.</text>
+</g>
+<text x="64" y="965" fill="#87938d" font-family="Arial, Helvetica, sans-serif" font-size="10" letter-spacing="2">FILMANIA / DISCOVERY CONCEPT 01</text>
+<text x="1378" y="965" fill="#87938d" font-family="Arial, Helvetica, sans-serif" font-size="10" text-anchor="end">EDITORIAL × SPATIAL × INTERACTIVE</text>
+</svg>
